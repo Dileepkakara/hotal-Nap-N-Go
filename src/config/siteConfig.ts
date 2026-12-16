@@ -1,17 +1,21 @@
 export const siteConfig = {
   hotelName: "Hotel Nap N Go",
   address: [
-    "50-48-13, P&T Colony,",
-    "Seethammadhara,",
-    "Visakhapatnam, Andhra Pradesh, India.",
+    "Gurudwara Junction, Seetamma Peta,",
+    "Visakhapatnam, Andhra Pradesh – 530001.",
   ],
   phoneNumbers: {
-    helpLine: "",
-    housekeeping: "",
-    foodService: "",
+    helpLine: "+918523095454",
+    housekeeping: "+918523095454",
+    foodService: "+918523095454",
   },
-  googleMapsUrl: "",
+  googleMapsUrl:
+    "https://www.google.com/maps/dir/?api=1&destination=Hotel+Nap+N+Go%2C+Gurudwara+Junction%2C+Seetamma+Peta%2C+Visakhapatnam%2C+Andhra+Pradesh+530001",
   productionUrl: "",
+  // Set this to the hotel's verified Google Review URL.
+  googleReviewUrl: "",
+  // Set this to the public path of the hotel's original PNG under public/.
+  paymentQrImage: "",
   bookingUrl: "",
   logoPath: "/hotel-nap-n-go-logo.png",
   hotelImages: [
@@ -79,4 +83,20 @@ export function getPublicWebUrl(value: string): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+export function getGoogleReviewUrl(value: string): string | undefined {
+  const publicUrl = getPublicWebUrl(value);
+  if (!publicUrl) return undefined;
+
+  const hostname = new URL(publicUrl).hostname.replace(/\.$/, "").toLowerCase();
+  const isGoogleHost =
+    hostname === "google.com" ||
+    hostname.endsWith(".google.com") ||
+    hostname === "g.page" ||
+    hostname.endsWith(".g.page") ||
+    hostname === "goo.gl" ||
+    hostname.endsWith(".goo.gl");
+
+  return isGoogleHost ? publicUrl : undefined;
 }

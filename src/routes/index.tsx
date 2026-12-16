@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  BedDouble,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -12,7 +11,7 @@ import {
   MapPin,
   Menu,
   Navigation,
-  Phone,
+  PhoneCall,
   QrCode,
   Sparkles,
   UtensilsCrossed,
@@ -20,7 +19,12 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { getPhoneHref, getPublicWebUrl, siteConfig } from "@/config/siteConfig";
+import {
+  getGoogleReviewUrl,
+  getPhoneHref,
+  getPublicWebUrl,
+  siteConfig,
+} from "@/config/siteConfig";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -54,20 +58,16 @@ const navigation = [
 function PhoneAction({
   phone,
   label,
-  light = false,
   wide = false,
 }: {
   phone: string;
   label: string;
-  light?: boolean;
   wide?: boolean;
 }) {
   const href = getPhoneHref(phone);
-  const className = `inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition duration-200 ${
-    light
-      ? "bg-brand-leaf text-brand-navy hover:brightness-95"
-      : "bg-brand-leaf text-brand-navy hover:-translate-y-0.5 hover:brightness-95"
-  } ${wide ? "w-full" : ""} ${!href ? "cursor-not-allowed opacity-60" : ""}`;
+  const className = `inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-red-600 px-5 text-sm font-bold text-white shadow-md transition duration-200 hover:-translate-y-0.5 hover:bg-red-700 hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 ${
+    wide ? "w-full" : ""
+  } ${!href ? "cursor-not-allowed opacity-60" : ""}`;
 
   if (!href) {
     return (
@@ -78,7 +78,7 @@ function PhoneAction({
         aria-label={`${label}. Phone number not configured`}
         title="Setup needed: add a verified phone number to enable calls."
       >
-        <Phone aria-hidden="true" className="size-4" />
+        <PhoneCall aria-hidden="true" className="size-4" />
         {label}
       </button>
     );
@@ -86,7 +86,7 @@ function PhoneAction({
 
   return (
     <a className={className} href={href}>
-      <Phone aria-hidden="true" className="size-4" />
+      <PhoneCall aria-hidden="true" className="size-4" />
       {label}
     </a>
   );
@@ -391,19 +391,6 @@ function AboutHotel() {
             Hotel Nap N Go welcomes you to Seethammadhara.
           </p>
 
-          <div className="mt-9 grid max-w-md grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-border bg-card px-5 py-5">
-              <BedDouble aria-hidden="true" className="size-5 text-brand-navy" />
-              <p className="mt-4 text-3xl font-bold tracking-tight text-foreground">01</p>
-              <p className="mt-1 text-sm text-muted-foreground">Bedroom</p>
-            </div>
-            <div className="rounded-2xl border border-border bg-card px-5 py-5">
-              <BedDouble aria-hidden="true" className="size-5 text-brand-navy" />
-              <p className="mt-4 text-3xl font-bold tracking-tight text-foreground">01</p>
-              <p className="mt-1 text-sm text-muted-foreground">Bed</p>
-            </div>
-          </div>
-
           <a
             href="#gallery"
             className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-brand-navy transition hover:gap-3"
@@ -640,23 +627,23 @@ function HotelGallery() {
 function GuestAssistance() {
   const services = [
     {
-      title: "Hotel Help Line",
+      title: "Help Line",
       description: "Contact our team for general assistance and enquiries.",
-      label: "Call Help Line",
+      label: "DIAL NOW",
       phone: siteConfig.phoneNumbers.helpLine,
       Icon: Headphones,
     },
     {
-      title: "Housekeeping",
+      title: "Housekeeping / Maid",
       description: "Need room cleaning or housekeeping assistance? Contact our team.",
-      label: "Call Housekeeping",
+      label: "DIAL NOW",
       phone: siteConfig.phoneNumbers.housekeeping,
       Icon: Sparkles,
     },
     {
       title: "Food & Room Service",
       description: "Contact us for food and room service assistance.",
-      label: "Call Food Service",
+      label: "DIAL NOW",
       phone: siteConfig.phoneNumbers.foodService,
       Icon: UtensilsCrossed,
     },
@@ -667,7 +654,7 @@ function GuestAssistance() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="mx-auto max-w-2xl text-center" data-reveal>
           <p className="section-kicker">Here when you need us</p>
-          <h2 className="section-heading mt-4">How can we help you?</h2>
+          <h2 className="section-heading mt-4">Guest Assistance</h2>
           <p className="mt-4 text-base leading-7 text-muted-foreground">
             Need assistance during your stay? Our team is just one call away.
           </p>
@@ -693,6 +680,9 @@ function GuestAssistance() {
               <p className="mt-3 min-h-[3.5rem] text-sm leading-6 text-muted-foreground">
                 {description}
               </p>
+              <p className="mt-4 text-lg font-semibold tracking-wide text-foreground">
+                {phone.replace(/^\+91/, "")}
+              </p>
               <div className="mt-auto pt-6">
                 <PhoneAction phone={phone} label={label} wide />
               </div>
@@ -712,6 +702,8 @@ function LocationSection() {
   const mapSearch = encodeURIComponent(`${siteConfig.hotelName}, ${addressText}`);
   const embedUrl = `https://www.google.com/maps?q=${mapSearch}&output=embed`;
   const mapsUrl = getPublicWebUrl(siteConfig.googleMapsUrl);
+  const callHref = getPhoneHref(siteConfig.phoneNumbers.helpLine);
+  const phoneDisplay = siteConfig.phoneNumbers.helpLine.replace(/^\+91/, "");
 
   return (
     <section id="location" className="scroll-mt-24 bg-background py-20 sm:py-28">
@@ -720,47 +712,74 @@ function LocationSection() {
           <p className="section-kicker">Easy to find</p>
           <h2 className="section-heading mt-4">Find us in Visakhapatnam</h2>
           <p className="mt-5 text-base leading-7 text-muted-foreground">
-            Hotel Nap N Go is located in Seethammadhara.
+            Hotel Nap N Go is located at Gurudwara Junction, Seetamma Peta.
           </p>
           <div className="mt-7 flex items-start gap-4">
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-leaf/20 text-brand-navy">
               <MapPin aria-hidden="true" className="size-5" />
             </span>
             <address className="not-italic text-sm leading-7 text-foreground">
+              <span className="block font-bold">{siteConfig.hotelName}</span>
               {siteConfig.address.map((line) => (
                 <span key={line} className="block">{line}</span>
               ))}
             </address>
           </div>
-          <div className="mt-8">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             {mapsUrl ? (
               <a
                 href={mapsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-navy px-6 text-sm font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:bg-brand-navy/90"
+                aria-label="Get directions to Hotel Nap N Go in Google Maps"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-navy px-5 text-sm font-bold text-primary-foreground shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-brand-navy/90 hover:shadow-md active:scale-[0.98] sm:flex-1"
               >
-                Get directions <Navigation aria-hidden="true" className="size-4" />
+                GET DIRECTIONS <MapPin aria-hidden="true" className="size-4" />
               </a>
             ) : (
               <button
                 type="button"
                 disabled
                 title="Setup needed: add the verified Google Maps link."
-                className="inline-flex min-h-12 cursor-not-allowed items-center justify-center gap-2 rounded-full bg-brand-navy px-6 text-sm font-bold text-primary-foreground opacity-60"
+                className="inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-brand-navy px-5 text-sm font-bold text-primary-foreground opacity-60 sm:flex-1"
               >
-                Get directions <Navigation aria-hidden="true" className="size-4" />
+                GET DIRECTIONS <MapPin aria-hidden="true" className="size-4" />
+              </button>
+            )}
+            {callHref ? (
+              <a
+                href={callHref}
+                aria-label={`Dial Hotel Nap N Go at ${phoneDisplay}`}
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-red-600 px-5 text-sm font-bold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-red-700 hover:shadow-md active:scale-[0.98] sm:flex-1"
+              >
+                <PhoneCall aria-hidden="true" className="size-4" />
+                <span className="flex flex-col items-start leading-tight">
+                  <span>DIAL NOW</span>
+                  <span className="text-xs font-medium opacity-90">{phoneDisplay}</span>
+                </span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                disabled
+                title="Setup needed: add a verified phone number."
+                className="inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-red-600 px-5 text-sm font-bold text-white opacity-60 sm:flex-1"
+              >
+                <PhoneCall aria-hidden="true" className="size-4" />
+                DIAL NOW
               </button>
             )}
           </div>
           {!mapsUrl && (
-            <p className="mt-3 text-xs text-muted-foreground">Setup needed: add the verified Google Maps link to enable directions.</p>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Setup needed: add the verified Google Maps link to enable directions.
+            </p>
           )}
         </div>
 
         <div className="overflow-hidden rounded-[1.75rem] border border-border bg-muted shadow-lg" data-reveal>
           <iframe
-            title="Map preview for Hotel Nap N Go in Seethammadhara, Visakhapatnam"
+            title="Map preview for Hotel Nap N Go at Gurudwara Junction, Seetamma Peta, Visakhapatnam"
             src={embedUrl}
             width="100%"
             height="420"
@@ -775,82 +794,143 @@ function LocationSection() {
 }
 
 function QRSection() {
-  const [qrDataUrl, setQrDataUrl] = useState("");
-  const [qrError, setQrError] = useState(false);
-  const qrUrl = getPublicWebUrl(siteConfig.productionUrl);
+  const [reviewQrDataUrl, setReviewQrDataUrl] = useState("");
+  const [reviewQrError, setReviewQrError] = useState(false);
+  const [paymentQrReady, setPaymentQrReady] = useState(false);
+  const [paymentQrError, setPaymentQrError] = useState(false);
+  const reviewUrl = getGoogleReviewUrl(siteConfig.googleReviewUrl);
+  const paymentQrImage = siteConfig.paymentQrImage;
 
   useEffect(() => {
     let cancelled = false;
-    if (!qrUrl) return;
+    if (!reviewUrl) return;
 
     void import("qrcode")
       .then(({ toDataURL }) =>
-        toDataURL(qrUrl, {
+        toDataURL(reviewUrl, {
           width: 512,
           margin: 2,
           color: { dark: "#071A35", light: "#FFFFFF" },
         }),
       )
       .then((dataUrl) => {
-        if (!cancelled) setQrDataUrl(dataUrl);
+        if (!cancelled) setReviewQrDataUrl(dataUrl);
       })
       .catch(() => {
-        if (!cancelled) setQrError(true);
+        if (!cancelled) setReviewQrError(true);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [qrUrl]);
+  }, [reviewUrl]);
 
   return (
-    <section className="bg-muted/55 py-20 sm:py-24">
+    <section
+      aria-label="Payment and Google Reviews QR codes"
+      className="bg-muted/55 py-20 sm:py-24"
+    >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid overflow-hidden rounded-[2rem] bg-brand-navy text-primary-foreground shadow-xl lg:grid-cols-[1fr_0.72fr]">
-          <div className="px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16" data-reveal>
-            <span className="grid size-12 place-items-center rounded-2xl bg-brand-leaf text-brand-navy">
-              <QrCode aria-hidden="true" className="size-6" />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <article
+            data-reveal
+            className="flex flex-col rounded-[2rem] border border-border/80 bg-card p-6 text-card-foreground shadow-lg transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-8"
+          >
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-brand-leaf/20 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-brand-navy">
+              <QrCode aria-hidden="true" className="size-4" />
+              Payment QR Code
             </span>
-            <p className="mt-7 text-xs font-bold uppercase tracking-[0.18em] text-brand-leaf">Guest information</p>
-            <h2 className="mt-3 max-w-lg text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-              Scan. Connect. Relax.
-            </h2>
-            <p className="mt-4 max-w-lg text-sm leading-7 text-primary-foreground/75 sm:text-base">
-              Access hotel information and guest assistance instantly.
+            <h2 className="mt-5 text-2xl font-bold tracking-tight text-brand-navy">Scan &amp; Pay</h2>
+            <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-base">
+              Scan the QR code to make your payment easily.
             </p>
-            {!qrUrl && (
-              <p className="mt-6 max-w-lg rounded-xl border border-primary-foreground/15 bg-primary-foreground/5 px-4 py-3 text-sm leading-6 text-primary-foreground/75">
-                Setup needed: add a public website URL (not localhost) to generate the guest QR code.
-              </p>
-            )}
-            {qrError && (
-              <p role="status" className="mt-6 text-sm text-brand-leaf">
-                The QR preview could not be created. Please check the configured website address.
-              </p>
-            )}
-            {qrDataUrl && (
+            <div className="mt-6 grid min-h-[19rem] flex-1 place-items-center rounded-[1.5rem] bg-brand-navy/5 p-4 sm:p-6">
+              <div className="grid min-h-[17rem] w-full max-w-[320px] place-items-center rounded-[1.25rem] border border-border bg-white p-5 text-center shadow-sm">
+                {paymentQrImage && !paymentQrError ? (
+                  <img
+                    key={paymentQrImage}
+                    src={paymentQrImage}
+                    alt="Original Hotel Nap N Go payment QR code"
+                    onLoad={() => setPaymentQrReady(true)}
+                    onError={() => {
+                      setPaymentQrReady(false);
+                      setPaymentQrError(true);
+                    }}
+                    loading="lazy"
+                    className="max-h-64 max-w-full object-contain"
+                  />
+                ) : (
+                  <div className="max-w-[260px] text-sm leading-6 text-muted-foreground">
+                    <p className="font-semibold text-brand-navy">
+                      {paymentQrError ? "Payment QR unavailable" : "Payment QR setup needed"}
+                    </p>
+                    <p className="mt-2">
+                      Add the hotel&apos;s original PNG to public/hotel and configure
+                      paymentQrImage in siteConfig.ts.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+            {paymentQrImage && !paymentQrError && paymentQrReady && (
               <a
-                href={qrDataUrl}
-                download="hotel-nap-n-go-guest-services.png"
-                className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-leaf px-6 text-sm font-bold text-brand-navy transition hover:-translate-y-0.5 hover:brightness-95"
+                href={paymentQrImage}
+                download="hotel-payment-qr.png"
+                className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-full bg-brand-leaf px-6 text-sm font-bold text-brand-navy shadow-sm transition hover:-translate-y-0.5 hover:brightness-95 hover:shadow-md"
               >
-                Download QR code (PNG) <ArrowDown aria-hidden="true" className="size-4" />
+                Download QR as PNG <ArrowDown aria-hidden="true" className="size-4" />
               </a>
             )}
-          </div>
-          <div className="flex items-center justify-center bg-primary-foreground/5 p-7 sm:p-10" data-reveal>
-            <div className="flex min-h-[260px] w-full max-w-[320px] flex-col items-center justify-center rounded-[1.75rem] bg-card p-6 text-center text-card-foreground shadow-lg">
-              {qrDataUrl ? (
-                <img src={qrDataUrl} alt="QR code for the Hotel Nap N Go website" width={220} height={220} className="size-52 rounded-lg" />
-              ) : (
-                <div className="grid size-52 place-items-center rounded-2xl border-2 border-dashed border-border bg-muted text-muted-foreground">
-                  <QrCode aria-hidden="true" className="size-16 opacity-50" />
-                </div>
-              )}
-              <p className="mt-4 text-xs font-bold uppercase tracking-[0.15em]">Hotel Nap N Go</p>
-              <p className="mt-1 text-xs text-muted-foreground">Guest information</p>
+          </article>
+
+          <article
+            data-reveal
+            className="flex flex-col rounded-[2rem] border border-border/80 bg-card p-6 text-card-foreground shadow-lg transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-8"
+          >
+            <span className="inline-flex w-fit items-center gap-2 rounded-full bg-brand-leaf/20 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-brand-navy">
+              <QrCode aria-hidden="true" className="size-4" />
+              Google Reviews QR Code
+            </span>
+            <h2 className="mt-5 text-2xl font-bold tracking-tight text-brand-navy">
+              Share Your Experience
+            </h2>
+            <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-base">
+              Scan the QR code to rate us and share your experience on Google.
+            </p>
+            <div className="mt-6 grid min-h-[19rem] flex-1 place-items-center rounded-[1.5rem] bg-brand-navy/5 p-4 sm:p-6">
+              <div className="grid min-h-[17rem] w-full max-w-[320px] place-items-center rounded-[1.25rem] border border-border bg-white p-5 text-center shadow-sm">
+                {reviewQrDataUrl ? (
+                  <img
+                    src={reviewQrDataUrl}
+                    alt="Google Reviews QR code for Hotel Nap N Go"
+                    width={256}
+                    height={256}
+                    className="size-56"
+                  />
+                ) : (
+                  <p
+                    role="status"
+                    className="max-w-[260px] text-sm leading-6 text-muted-foreground"
+                  >
+                    {reviewQrError
+                      ? "Google Reviews QR unavailable. Check the configured Google Review URL."
+                      : reviewUrl
+                        ? "Preparing the Google Reviews QR code."
+                        : "Google Reviews QR setup needed. Add the hotel's verified Google Review URL to googleReviewUrl in siteConfig.ts."}
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
+            {reviewQrDataUrl && (
+              <a
+                href={reviewQrDataUrl}
+                download="hotel-google-reviews-qr.png"
+                className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-full bg-brand-leaf px-6 text-sm font-bold text-brand-navy shadow-sm transition hover:-translate-y-0.5 hover:brightness-95 hover:shadow-md"
+              >
+                Download QR as PNG <ArrowDown aria-hidden="true" className="size-4" />
+              </a>
+            )}
+          </article>
         </div>
       </div>
     </section>
@@ -939,9 +1019,9 @@ function Index() {
       <Header />
       <main>
         <Hero />
+        <GuestAssistance />
         <AboutHotel />
         <HotelGallery />
-        <GuestAssistance />
         <LocationSection />
         <QRSection />
       </main>
