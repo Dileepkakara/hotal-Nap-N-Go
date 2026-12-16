@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+Keep Hotel Nap N Go’s public identity, contact values, map link and production URL centralized in `src/config/siteConfig.ts` so every section stays consistent; unset contact details must keep call actions disabled.
