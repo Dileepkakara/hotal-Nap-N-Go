@@ -8,10 +8,9 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
@@ -38,9 +37,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -81,14 +77,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Hotel Nap N Go" },
-      { name: "description", content: "A comfortable stay in Seethammadhara, Visakhapatnam." },
+      { title: "Hotel Nap N Go | Seethammadhara, Visakhapatnam" },
+      { name: "description", content: "Comfortable rooms and guest services at Hotel Nap N Go in Seethammadhara, Visakhapatnam." },
       { name: "author", content: "Hotel Nap N Go" },
-      { property: "og:title", content: "Hotel Nap N Go" },
-      { property: "og:description", content: "A comfortable stay in Seethammadhara, Visakhapatnam." },
+      { name: "theme-color", content: "#071a35" },
+      { property: "og:title", content: "Hotel Nap N Go | Seethammadhara, Visakhapatnam" },
+      { property: "og:description", content: "Comfortable rooms and guest services in Seethammadhara, Visakhapatnam." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Hotel Nap N Go | Seethammadhara, Visakhapatnam" },
+      { name: "twitter:description", content: "Comfortable rooms and guest services in Seethammadhara, Visakhapatnam." },
     ],
     links: [
       {
@@ -102,6 +100,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap",
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "shortcut icon", href: "/favicon.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/favicon.png" },
     ],
   }),
   shellComponent: RootShell,

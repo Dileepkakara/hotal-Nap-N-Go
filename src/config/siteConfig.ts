@@ -1,9 +1,3 @@
-import bedroomDetail from "@/assets/hotel/bedroom-detail.png.asset.json";
-import bedroomMain from "@/assets/hotel/bedroom-main.png.asset.json";
-import hotelLogo from "@/assets/hotel/hotel-nap-n-go-logo.png.asset.json";
-import hotelSignage from "@/assets/hotel/hotel-signage.png.asset.json";
-import roomInterior from "@/assets/hotel/room-interior.png.asset.json";
-
 export const siteConfig = {
   hotelName: "Hotel Nap N Go",
   address: [
@@ -18,32 +12,71 @@ export const siteConfig = {
   },
   googleMapsUrl: "",
   productionUrl: "",
-  logoPath: hotelLogo.url,
+  bookingUrl: "",
+  logoPath: "/hotel-nap-n-go-logo.png",
   hotelImages: [
     {
-      src: bedroomMain.url,
+      src: "/hotel/bedroom-main.png",
       title: "Bedroom",
-      alt: "A neatly made bed in a Hotel Nap N Go bedroom",
+      alt: "A neatly made double bed with a wooden headboard at Hotel Nap N Go",
     },
     {
-      src: bedroomDetail.url,
-      title: "Room details",
-      alt: "A bed and room interior at Hotel Nap N Go",
-    },
-    {
-      src: hotelSignage.url,
+      src: "/hotel/hotel-signage.png",
       title: "Hotel entrance",
-      alt: "Hotel Nap N Go signage at the entrance",
+      alt: "Hotel Nap N Go signage on the hotel exterior",
     },
     {
-      src: roomInterior.url,
-      title: "Room interior",
-      alt: "A Hotel Nap N Go guest room with a bed and sitting area",
+      src: "/hotel/bedroom-gray.png",
+      title: "Guest bedroom",
+      alt: "A guest bedroom with a gray bed and softly lit curtains",
+    },
+    {
+      src: "/hotel/room-with-sofa.png",
+      title: "Bedroom with sitting area",
+      alt: "A Hotel Nap N Go room with a bed, sofa, and sitting area",
+    },
+    {
+      src: "/hotel/room-with-tv.png",
+      title: "Guest room",
+      alt: "A Hotel Nap N Go guest room with a bed and wall-mounted television",
+    },
+    {
+      src: "/hotel/bathroom.png",
+      title: "Bathroom",
+      alt: "A clean hotel bathroom with a shower and toilet",
+    },
+    {
+      src: "/hotel/reception.png",
+      title: "Reception",
+      alt: "Hotel Nap N Go reception desk and waiting area",
+    },
+    {
+      src: "/hotel/lobby-lounge.png",
+      title: "Lobby lounge",
+      alt: "Guest seating area in the Hotel Nap N Go lobby",
     },
   ],
 } as const;
 
 export function getPhoneHref(phone: string): string | undefined {
   const normalized = phone.trim().replace(/[\s().-]/g, "");
-  return normalized ? `tel:${normalized}` : undefined;
+  return /^\+?\d{7,15}$/.test(normalized) ? `tel:${normalized}` : undefined;
+}
+
+export function getPublicWebUrl(value: string): string | undefined {
+  try {
+    const url = new URL(value.trim());
+    const hostname = url.hostname.replace(/\.$/, "").toLowerCase();
+    const isLocalHost =
+      hostname === "localhost" ||
+      hostname.endsWith(".localhost") ||
+      hostname.startsWith("127.") ||
+      hostname === "0.0.0.0" ||
+      hostname === "::1" ||
+      hostname === "[::1]";
+    if (!["http:", "https:"].includes(url.protocol) || isLocalHost) return undefined;
+    return url.toString();
+  } catch {
+    return undefined;
+  }
 }
