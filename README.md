@@ -4,9 +4,9 @@ Hotel Nap N Go website for Seethammadhara, Visakhapatnam.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm.
+Use Bun, which is the project's existing package manager.
 
 ```sh
-npm install
-npm run dev
+bun install
+bun run dev
 ```

@@ -1,16 +1,14 @@
 export const siteConfig = {
   hotelName: "Hotel Nap N Go",
-  address: [
-    "Gurudwara Junction, Seetamma Peta,",
-    "Visakhapatnam, Andhra Pradesh – 530001.",
-  ],
+  address: ["Seethammadhara, Gurudwara Junction to Sathyam Junction Highway, Visakhapatnam."],
   phoneNumbers: {
-    helpLine: "+918523095454",
-    housekeeping: "+918523095454",
-    foodService: "+918523095454",
+    helpLine: "+918523085454",
+    housekeeping: "+918523085454",
+    foodService: "+918523085454",
+    manager: "+918523095454",
   },
   googleMapsUrl:
-    "https://www.google.com/maps/dir/?api=1&destination=Hotel+Nap+N+Go%2C+Gurudwara+Junction%2C+Seetamma+Peta%2C+Visakhapatnam%2C+Andhra+Pradesh+530001",
+    "https://www.google.com/maps/dir/?api=1&destination=Hotel+Nap+N+Go%2C+Seethammadhara%2C+Gurudwara+Junction%2C+Visakhapatnam",
   productionUrl: "",
   // Set this to the hotel's verified Google Review URL.
   googleReviewUrl: "",
