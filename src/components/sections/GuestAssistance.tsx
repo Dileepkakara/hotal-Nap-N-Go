@@ -57,7 +57,7 @@ export function GuestAssistance() {
     },
     {
       title: "Room Service",
-      description: "Contact us for food and room service assistance.",
+      description: "Contact us for room service assistance.",
       label: "DIAL NOW",
       phone: siteConfig.phoneNumbers.foodService,
       Icon: UtensilsCrossed,
