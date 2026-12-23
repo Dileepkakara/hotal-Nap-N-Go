@@ -47,10 +47,10 @@ export function Header() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 text-primary-foreground transition-all duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 bg-brand-navy/95 text-primary-foreground transition-all duration-300 ${
         scrolled || menuOpen
-          ? "border-b border-primary-foreground/10 bg-brand-navy/95 shadow-lg backdrop-blur-xl"
-          : "border-b border-transparent bg-transparent backdrop-blur-sm"
+          ? "border-b border-primary-foreground/10 shadow-lg backdrop-blur-xl"
+          : "border-b border-transparent backdrop-blur-sm"
       }`}
     >
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-5 sm:h-[76px] sm:px-8">

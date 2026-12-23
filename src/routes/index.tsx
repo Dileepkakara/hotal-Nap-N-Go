@@ -38,8 +38,8 @@ function Index() {
     <>
       <Header />
       <main>
-        <Hero />
         <GuestAssistance />
+        <Hero />
         <About />
         <Gallery />
         <Location />
